@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await Promise.all([[1180,770,3],[375,640,3],[1180,770,6]].map(async ([width,height,mode])=>{
   const page=await browser.newPage({viewport:{width,height}})
   const html=require('fs').readFileSync('Infestation-Demo.html','utf8')
-  await page.setContent(html.replace(' function separate(){','window.panel=dom;window.clock=()=>t;function separate(){'))
+  await page.setContent(html.replace(' function separate(dt){','window.panel=dom;window.clock=()=>t;function separate(dt){'))
   await page.locator('button').click()
   await page.waitForFunction(()=>window.panel)
   await page.evaluate(mode=>{

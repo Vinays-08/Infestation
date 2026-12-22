@@ -1,4 +1,4 @@
-# Infestation 3.4.1
+# Infestation 3.5
 
 Open Infestation-Demo.html in Chrome and press Release a roach for an offline preview. No installation needed for the preview.
 
@@ -10,9 +10,9 @@ Open Infestation-Demo.html in Chrome and press Release a roach for an offline pr
 
 ## Controls
 
-- Start with a single cockroach. Choose Ant trail, Beetles, Spiders, Caterpillars, Ecosystem or Invasion (54 animals). The +1 control adds up to 70.
+- Start with a single cockroach. Choose Ant trail, Beetles, Spiders, Caterpillars, Ecosystem or Invasion (28 animals). The +1 control adds up to 70.
 - Move close to startle. Click to lure the group. Hunt changes clicks to catching. Switch it off to lure again.
-- Tap 1× to cycle magnification. Sound is an optional quiet, rate-limited rustle.
+- Auto quality switches to Lite for large crowds or slow frames; click the quality button to choose Full, Lite, or Auto. Tap 1× to cycle magnification. Sound is an optional quiet, rate-limited rustle.
 - P pauses, H hides or restores the control strip, Esc exits. Reset starts the selected scene again. Switching tabs or resizing closes the scene.
 
 ## Scope
@@ -24,6 +24,12 @@ Procedural 2D rendering with original illustrated bodies and articulated limbs. 
 ## Development
 
 No build needed for the extension. From the extracted root, run python tests/build.py to regenerate the demo. For browser checks install playwright-core@1.49.1, set CHROMIUM to a Chromium executable, then run node tests/test.cjs. This checks the standalone scene and a local PNG overlay. Verify the toolbar launch manually in Chrome.
+
+## 3.5
+
+Insects can overlap anywhere. A small, bounded spacing force applies to roaming insects and never blocks work, letter carrying, landing, or feeding. Ants deliver to several points near the nest and keep moving when waiting for letters. Invasion starts with 28 insects. Auto quality reuses cached animation poses and caps overlay resolution in large scenes. Full retains live detailed animation. Use +1 to grow the swarm up to 70 if your device can handle it.
+
+Run node tests/spacing.cjs to stress a deliberately clustered group of 70 insects and verify ant deliveries.
 
 ## 3.4.1
 
@@ -37,7 +43,7 @@ Run node tests/hunt.cjs with the same Chromium setup to check slow motion and co
 
 ## 3.3
 
-All species reserve space before each frame. Crowded scenes automatically limit magnification. The size button shows the effective magnification. A landing fly can make contact with the feeding spider. If there is no room nearby, an insect can temporarily wait offscreen. Run node tests/spacing.cjs with the Chromium setup above for the 70-insect stress test.
+This older release separated insects strictly. Version 3.5 replaces strict placement with permissive spacing. Crowded scenes still limit magnification automatically and the size button shows the effective magnification.
 
 ## 3.2
 
@@ -47,6 +53,6 @@ Web structure reference: https://australian.museum/learn/animals/spiders/silk-th
 Visible text is measured locally. Text in pictures and protected frames is not separated. Font rendering and uneven backgrounds may leave seams. The overlay does not change the site's stored content.
 
 ### 3.1 · Freeze fixes
-Click Full to switch to Lite for high-density displays or large groups. This simplifies the shadows, legs and antennae and caps the overlay resolution at 1x. Switching rendering modes resumes playback. Reset starts a new scene. If repeated rendering errors occur, use Restart scene or Esc.
+Lite rendering is available for high-density displays or large groups. This simplifies the shadows, legs and antennae and caps the overlay resolution at 1x. Switching rendering modes resumes playback. Reset starts a new scene. If repeated rendering errors occur, use Restart scene or Esc.
 
 Run node tests/controls.cjs with the same Chromium setup as tests/test.cjs to test repeated changes with mocked Chrome tab APIs. Chrome toolbar activation needs separate manual verification.
