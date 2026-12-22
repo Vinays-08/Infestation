@@ -1,2 +1,42 @@
-# Infestation
-A Chrome extension where ants carry letters, beetles nibble text, and spiders catch flies on swinging silk.
+# Infestation 3.3
+
+Open Infestation-Demo.html in Chrome and press Release a roach for an offline preview. No installation needed for the preview.
+
+## Chrome extension
+
+1. Extract the archive. Open chrome://extensions and turn on Developer mode.
+2. Choose Load unpacked and select the inner Infestation folder containing manifest.json.
+3. Pin Infestation and click its icon while viewing a regular website. Alt+Shift+I is a suggested shortcut if available. A ! badge indicates an error. Hover the icon for details.
+
+## Controls
+
+- Start with a single cockroach. Choose Ant trail, Beetles, Spiders, Caterpillars, Ecosystem or Invasion (54 animals). The +1 control adds up to 70.
+- Move close to startle. Click to lure the group. Hunt changes clicks to catching. Switch it off to lure again.
+- Tap 1× to cycle magnification. Sound is an optional quiet, rate-limited rustle.
+- P pauses, H hides or restores the control strip, Esc exits. Reset starts the selected scene again. Switching tabs or resizing closes the scene.
+
+## Scope
+
+Each launch uses activeTab and scripting to inspect visible element bounds and display a temporary local snapshot of the viewport. It can contain private visible content. No network requests, screenshot files, analytics or persistent storage are used by the extension. Underlying sites can still update. Avoid sensitive tabs. Interact with the site after exiting. Internal Chrome pages and other restricted tabs are unsupported.
+
+Procedural 2D rendering with original illustrated bodies and articulated limbs. Bite marks use nearby background colours. Textures, gradients, embedded frames, live video and very complex sites can show seams. This is an illusion. No actual page data is consumed. This is a stylized simulation with accelerated movement.
+
+## Development
+
+No build needed for the extension. From the extracted root, run python tests/build.py to regenerate the demo. For browser checks install playwright-core@1.49.1, set CHROMIUM to a Chromium executable, then run node tests/test.cjs. This checks the standalone scene and a local PNG overlay. Verify the toolbar launch manually in Chrome.
+
+## 3.3
+
+All species reserve space before each frame. Crowded scenes automatically limit magnification. The size button shows the effective magnification. A landing fly can make contact with the feeding spider. If there is no room nearby, an insect can temporarily wait offscreen. Run node tests/spacing.cjs with the Chromium setup above for the 70-insect stress test.
+
+## 3.2
+
+Ants carry visible letters to the nest. Beetles nibble one edge and move on. Spiders collect letters and hang them on silk. A fly must land on a suspended letter before the spider catches and feeds on it. Seeds have been removed. Try Spiders on a text-rich page.
+
+Web structure reference: https://australian.museum/learn/animals/spiders/silk-the-spiders-success-story/
+Visible text is measured locally. Text in pictures and protected frames is not separated. Font rendering and uneven backgrounds may leave seams. The overlay does not change the site's stored content.
+
+### 3.1 · Freeze fixes
+Click Full to switch to Lite for high-density displays or large groups. This simplifies the shadows, legs and antennae and caps the overlay resolution at 1x. Switching rendering modes resumes playback. Reset starts a new scene. If repeated rendering errors occur, use Restart scene or Esc.
+
+Run node tests/controls.cjs with the same Chromium setup as tests/test.cjs to test repeated changes with mocked Chrome tab APIs. Chrome toolbar activation needs separate manual verification.

@@ -1,0 +1,60 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-gpu']})
+try{
+const page=await b.newPage({viewport:{width:1180,height:770}})
+const errors=[]
+page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+await page.addInitScript(()=>{const f=Element.prototype.attachShadow;Element.prototype.attachShadow=function(o){return window.root=f.call(this,o)}})
+await page.goto(require('url').pathToFileURL(process.cwd()+'/Infestation-Demo.html').href)
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+const start=await page.screenshot()
+if(process.env.VIEW)require('fs').writeFileSync('/tmp/demo.png',start)
+await page.locator('button').click()
+await page.mouse.move(1000,600)
+await page.waitForFunction(()=>!!globalThis.colonyStop,null,{timeout:2500})
+await page.waitForFunction(()=>parseInt(root.querySelector('output').textContent)>0,null,{timeout:8500})
+console.log('Roach started eating')
+await page.waitForFunction(()=>+root.querySelector("canvas").dataset.chewing>0,null,{timeout:5000})
+const click=id=>page.evaluate(id=>root.querySelector('#'+id).click(),id)
+await click('size');await click('add')
+for(let i=1;i<7;i++){
+ await page.evaluate(i=>{const s=root.querySelector('select');s.selectedIndex=i;s.onchange()},i)
+ const wait=key=>page.waitForFunction(k=>+root.querySelector('canvas').dataset[k]>0,key,{timeout:30000})
+ if(i===1){await wait('hauling');console.log('PASS ant letter transport')}
+ if(i===2){
+  await page.waitForFunction(()=>+root.querySelector('canvas').dataset.nibbles>=6,null,{timeout:12000})
+  console.log('PASS beetle nibbles')
+ }
+ if(i===3){
+  await wait('fetching')
+  await wait('threads')
+  await wait('landings')
+  const state=()=>page.evaluate(()=>({...root.querySelector('canvas').dataset}))
+  assert.equal((await state()).captures,'0')
+  await wait('captures')
+  assert(+(await state()).landings>=+(await state()).captures)
+  console.log('PASS fetch, thread, fly landing, feeding')
+  await page.waitForFunction(()=>+root.querySelector('canvas').dataset.threads>=4,null,{timeout:35000})
+  if(process.env.VIEW)await page.screenshot({path:'/tmp/silk.png'})
+ }
+ assert.equal(await page.evaluate(()=>root.querySelector('canvas').dataset.illegal),'false')
+ await page.waitForTimeout(i===5?1200:380)
+ if(i===5&&process.env.VIEW)await page.screenshot({path:'/tmp/mixed.png'})
+}
+await click('hunt');await click('sound')
+await page.keyboard.press('p')
+assert.equal(await page.evaluate(()=>root.querySelector('#pause').textContent),'Resume')
+await page.keyboard.press('h')
+assert(await page.evaluate(()=>root.querySelector('nav').hidden))
+await page.keyboard.press('Escape')
+assert(await page.evaluate(()=>!globalThis.colonyStop))
+const end=await page.screenshot();if(process.env.VIEW)require('fs').writeFileSync('/tmp/end.png',end);assert(start.equals(end))
+const png='data:image/png;base64,'+start.toString('base64')
+assert(await page.evaluate(data=>colonyStart(data),png))
+await page.setViewportSize({width:820,height:600});await page.waitForTimeout(150)
+assert(await page.evaluate(()=>!globalThis.colonyStop))
+assert.deepEqual(errors,[])
+console.log('PASS all species smoke tests, pause, hide, Escape, pixel restoration and PNG overlay resize')
+}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
