@@ -1,4 +1,4 @@
-# Infestation 3.4
+# Infestation 3.4.1
 
 Open Infestation-Demo.html in Chrome and press Release a roach for an offline preview. No installation needed for the preview.
 
@@ -24,6 +24,10 @@ Procedural 2D rendering with original illustrated bodies and articulated limbs. 
 ## Development
 
 No build needed for the extension. From the extracted root, run python tests/build.py to regenerate the demo. For browser checks install playwright-core@1.49.1, set CHROMIUM to a Chromium executable, then run node tests/test.cjs. This checks the standalone scene and a local PNG overlay. Verify the toolbar launch manually in Chrome.
+
+## 3.4.1
+
+Fixed accumulated insect trails on transparent or partially transparent tab captures. Each animation frame clears the complete overlay before rendering the edited snapshot and insects. Reset clears the snapshot buffer too. Run node tests/trails.cjs for transparency and high-DPI regression checks.
 
 ## 3.4
 

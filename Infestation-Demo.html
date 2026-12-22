@@ -529,7 +529,7 @@ globalThis.colonyStart=async data=>{
  function reset(){
   for(const g of letters){g.used=false;g.owner=null;g.lock=0;g.nibbled=false}
   failures=0;nextFly=0;$('#reset').textContent='Reset';web=null;captures=landings=nibbles=0;hanging=[];lure=null;serial=taken=0
-  paper.drawImage(img,0,0,W,H);bugs=[];crumbs=[];bites=caught=0
+  paper.clearRect(0,0,W,H);paper.drawImage(img,0,0,W,H);bugs=[];crumbs=[];bites=caught=0
   const m=$('select').selectedIndex,list=sets[m]
   for(let i=0;i<counts[m];i++)spawn(list[i%list.length],i)
   if(m===3){spawn(5);spawn(5)}
@@ -720,6 +720,11 @@ globalThis.colonyStart=async data=>{
   // A frame timestamp can precede the event that requested it.
   const dt=prev===null?0:clamp((ms-prev)/1000,0,.06)*rate
   prev=prev===null?ms:Math.max(prev,ms);t+=dt
+  // Tab snapshots can contain alpha pixels. Clear in device space before
+  // compositing so moving bodies, shadows and carried letters never leave trails.
+  c.setTransform(1,0,0,1,0,0)
+  c.clearRect(0,0,canvas.width,canvas.height)
+  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
   c.drawImage(page,0,0,W,H)
   if(web&&!hunt&&bugs.some(b=>b.k===3)&&!bugs.some(b=>b.k===5)){
    if(!nextFly)nextFly=t+2
