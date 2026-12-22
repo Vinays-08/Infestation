@@ -30,7 +30,7 @@ globalThis.colonyStart=async data=>{
  b{padding:0 9px;color:#d6fe81;letter-spacing:-.3px}button:hover,select:hover,button.on{color:#132019;background:#d6fe81}
  output{font:12px monospace;color:#e3c29d;padding:0 6px}
  [hidden]{display:none} @media(max-width:720px){b,output{display:none}button,select{padding:7px;font-size:11px}}
- </style><canvas></canvas><nav><b>Infestation</b><select aria-label="Species"><option>Roach</option><option>Ant trail</option><option>Beetles</option><option>Spiders</option><option>Caterpillars</option><option>Ecosystem</option><option>Invasion</option></select><button id="lite" title="Switch between full and lighter rendering">Full</button><button id="add">+ 1</button><button id="size">1×</button><button id="hunt">Hunt</button><button id="sound">Sound off</button><button id="pause">Pause</button><button id="reset">Reset</button><output></output><button id="close">Exit · Esc</button></nav>`
+ </style><canvas></canvas><nav><b>Infestation</b><select aria-label="Species"><option>Roach</option><option>Ant trail</option><option>Beetles</option><option>Spiders</option><option>Caterpillars</option><option>Ecosystem</option><option>Invasion</option></select><button id="lite" title="Switch between full and lighter rendering">Full</button><button id="add">+ 1</button><button id="size">1×</button><select id="speed" aria-label="Animation speed" title="Animation speed"><option value=".25">Speed ¼×</option><option value=".5">Speed ½×</option><option value="1" selected>Speed 1×</option><option value="1.5">Speed 1.5×</option><option value="2">Speed 2×</option></select><button id="hunt">Hunt</button><button id="sound">Sound off</button><button id="pause">Pause</button><button id="reset">Reset</button><output></output><button id="close">Exit · Esc</button></nav>`
  const $=s=>dom.querySelector(s),canvas=$('canvas')
  canvas.width=W*D;canvas.height=H*D
  const c=canvas.getContext('2d');c.scale(D,D)
@@ -222,7 +222,7 @@ globalThis.colonyStart=async data=>{
    if(i%19===0){c.globalAlpha=.58;oval(s.b.x,s.b.y+drift(s.b),.8,.7,'#f6fffe')}
   }
   for(const w of hanging){
-   const elapsed=t-w.born,angle=Math.sin(t*1.63+w.phase)*.06+Math.sin(elapsed*6)*.19*Math.exp(-elapsed*1.3)
+   const elapsed=t-w.born,angle=Math.sin(t*1.63+w.phase)*.06+(w.impact?Math.sin((t-w.impact)*19)*.12*Math.exp(-3*(t-w.impact)):0)+Math.sin(elapsed*6)*.19*Math.exp(-elapsed*1.3)
    const L=w.len*Math.min(1,elapsed*2)
    const p={x:w.anchor.x+Math.sin(angle)*L,y:w.anchor.y+Math.cos(angle)*L}
    w.point=p
@@ -238,19 +238,30 @@ globalThis.colonyStart=async data=>{
    travel(b,p,dt,Math.min(1050,web.r*11),1);return
   }
   // A moving fly is never prey. It has to settle on a particular thread.
-  const fly=bugs.find(f=>f.k===5&&f.perch&&!f.gone&&t-f.landed>.52)
+  const visitor=bugs.find(f=>f.k===5&&!f.gone)
+  const fly=visitor?.perch&&t-visitor.landed>.52?visitor:null
   if(fly&&!b.job){
    const q=fly.perch.point
-   if(!fly.wrap&&!travel(b,q,dt,260,(32*b.s+40*fly.s)*zoom))return
+   b.action='chase'
+   if(!fly.wrap&&!travel(b,q,dt,315,(32*b.s+40*fly.s)*zoom))return
    if(!fly.wrap){web.shock=t;web.hit={...q}}
    fly.wrap=(fly.wrap||0)+dt
+   b.speed=0
+   b.action=fly.wrap<.86?'wrap':'feed'
+   b.phase+=dt*8
    const mouth=local(b,0,-32-40*fly.s/b.s)
    fly.rot=b.rot+Math.PI
-   const u=clamp((fly.wrap-.45)/.84,0,1)
+   const u=clamp((fly.wrap-.86)/1.32,0,1)
    fly.x=q.x+(mouth.x-q.x)*u;fly.y=q.y+(mouth.y-q.y)*u
    fly.s=fly.originalSize*(1-.94*u)
    b.rot+=Math.sin(t*30)*dt*.45
-   if(fly.wrap>1.28){fly.gone=true;captures++;b.next=t+.24}
+   if(fly.wrap>2.18){fly.gone=true;captures++;b.action='wait';b.next=t+.24}
+   return
+  }
+  // Keep the spider out of the approach path until the fly lands.
+  if(!b.job&&visitor&&(visitor.approach||visitor.perch||hanging.some(w=>!w.visited))){
+   b.action='watch'
+   travel(b,{x:web.x,y:web.y-web.r*.26},dt,180,4)
    return
   }
   if(!b.job&&serial<Math.min(9,Math.floor(web.r/16))&&t>b.next){
@@ -332,14 +343,24 @@ globalThis.colonyStart=async data=>{
   if(b.k===3){spider(b,dt);return true}
   if(b.k===5){
    if(b.perch){
-    if(!b.wrap){b.x=b.perch.point.x;b.y=b.perch.point.y-2;b.speed=0}
+    if(!b.wrap){
+     const shake=Math.exp(-2*(t-b.landed))
+     b.x=b.perch.point.x+Math.sin(t*48)*shake*2;b.y=b.perch.point.y-2;b.speed=0
+     b.rot+=dt*shake*5*Math.cos(t*27)
+    }
     return true
    }
-   if(web&&bugs.some(z=>z.k===3&&!z.gone)&&bugs.find(f=>f.k===5&&!f.gone)===b){
+   const hunter=web&&bugs.find(z=>z.k===3&&!z.gone)
+   b.approach=null
+   if(hunter&&!hunter.job&&t>=hunter.next&&bugs.find(f=>f.k===5&&!f.gone)===b){
     const w=hanging.find(w=>w.point&&t-w.born>.85&&!w.visited)||(hanging.length&&hanging.every(w=>w.visited)&&hanging[captures%hanging.length])
     if(w?.point){
-     if(travel(b,w.point,dt,265,2)){
-      b.perch=w;b.landed=t;b.originalSize=b.s;b.trapped=true;w.visited=true
+     // Reserve the landing corridor before collision resolution.
+     b.approach=w
+     const d=distance(b,w.point)
+     if(travel(b,w.point,dt,Math.min(270,65+d*2),3)||distance(b,w.point)<4){
+      b.approach=null
+      b.perch=w;b.landed=t;b.originalSize=b.s;b.trapped=true;w.visited=true;w.impact=t
       web.shock=t;web.hit={...w.point};landings++
      }
      return true
@@ -532,7 +553,7 @@ globalThis.colonyStart=async data=>{
  }
  // Footprint includes moving legs and wing tips in sprite coordinates.
  const extent=[100,96,90,108,57,96]
- let requested=1
+ let requested=1,rate=1
  function fitSwarm(){
   const area=bugs.reduce((sum,b)=>sum+Math.PI*(extent[b.k]*b.s)**2,0)
   zoom=Math.min(requested,Math.sqrt(.36*W*H/(area||1)))
@@ -541,7 +562,7 @@ globalThis.colonyStart=async data=>{
  }
  function separate(){
   const placed=[]
-  const rank=b=>b.perch?0:b.k===3?1:b.letter?2:b.job?3:4
+  const rank=b=>b.perch||b.approach?0:b.k===3?1:b.letter?2:b.job?3:4
   // Resolve before drawing, including stationary feeders and newly spawned flies.
   for(const b of bugs.filter(b=>!b.gone).sort((a,b)=>rank(a)-rank(b))){
    b.radius=extent[b.k]*b.s*zoom+.6
@@ -668,7 +689,7 @@ globalThis.colonyStart=async data=>{
  }
  function render(ms){
   // A frame timestamp can precede the event that requested it.
-  const dt=prev===null?0:clamp((ms-prev)/1000,0,.06)
+  const dt=prev===null?0:clamp((ms-prev)/1000,0,.06)*rate
   prev=prev===null?ms:Math.max(prev,ms);t+=dt
   c.drawImage(page,0,0,W,H)
   if(web&&!hunt&&bugs.some(b=>b.k===3)&&!bugs.some(b=>b.k===5)){
@@ -690,6 +711,8 @@ globalThis.colonyStart=async data=>{
    const a=b.letter
    if(a)glyph(b.job,a.x,a.y,a.a,a.h,a.left)
   }
+  const stage=bugs.find(b=>b.k===3)?.action||''
+  canvas.dataset.stage=stage
   canvas.dataset.captures=captures
   canvas.dataset.illegal=bugs.some(b=>b.k!==0&&b.action==='chew')
   canvas.dataset.nibbles=nibbles
@@ -700,7 +723,7 @@ globalThis.colonyStart=async data=>{
   canvas.dataset.hauling=bugs.filter(b=>b.action==='haul').length
   canvas.dataset.chewing=bugs.filter(b=>b.action==='chew').length
   bugs=bugs.filter(b=>!b.gone)
-  $('output').textContent=hunt?caught+' caught':hanging.length?hanging.length+' silk · '+captures+' eaten':nibbles?nibbles+' bites':taken?taken+' letters':bugs.length+' active'
+  $('output').textContent=hunt?caught+' caught':hanging.length?({watch:'Watching',chase:'Chasing',wrap:'Wrapping',feed:'Feeding'}[stage]||hanging.length+' silk')+' · '+captures+' eaten':nibbles?nibbles+' bites':taken?taken+' letters':bugs.length+' active'
   frame=requestAnimationFrame(safeFrame)
  }
  const abort=new AbortController()
@@ -718,6 +741,7 @@ globalThis.colonyStart=async data=>{
   $('#lite').classList.toggle('on',lite)
   if(paused){paused=false;$('#pause').textContent='Pause';run()}
  }
+ $('#speed').onchange=e=>{rate=Number(e.target.value)}
  $('#close').onclick=stop
  $('#pause').onclick=()=>{paused=!paused;$('#pause').textContent=paused?'Resume':'Pause';if(paused)cancelAnimationFrame(frame);else run()}
  $('#reset').onclick=$('select').onchange=()=>{reset();run()}

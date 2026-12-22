@@ -1,4 +1,4 @@
-# Infestation 3.3
+# Infestation 3.4
 
 Open Infestation-Demo.html in Chrome and press Release a roach for an offline preview. No installation needed for the preview.
 
@@ -24,6 +24,12 @@ Procedural 2D rendering with original illustrated bodies and articulated limbs. 
 ## Development
 
 No build needed for the extension. From the extracted root, run python tests/build.py to regenerate the demo. For browser checks install playwright-core@1.49.1, set CHROMIUM to a Chromium executable, then run node tests/test.cjs. This checks the standalone scene and a local PNG overlay. Verify the toolbar launch manually in Chrome.
+
+## 3.4
+
+Choose Speed to run at 0.25×, 0.5×, 1×, 1.5× or 2×. The separate size button controls magnification. Try Spiders on a page with visible text. Wait for the first letter to hang. The spider leaves the landing path clear, reacts to the vibrating silk and wraps the fly before feeding. The status shows the hunt stage on wider screens. Hunt mode lets you catch insects manually and disables automatic fly replacement.
+
+Run node tests/hunt.cjs with the same Chromium setup to check slow motion and consecutive captures at high magnification.
 
 ## 3.3
 
